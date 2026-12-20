@@ -1,37 +1,45 @@
 # Atlas — AI Research Workspace
 
-A responsive AI research web app built with Flask and the OpenAI Responses API. It can search the live web, prepare structured research reports, show source links, and export reports as Markdown.
+A responsive AI research web app built with Flask and Google's Gemini API.
 
 ## Features
 - Responsive dark research dashboard
 - Quick, balanced, and deep research modes
-- Live web search through the Responses API
-- Source links and inline citations in the report
+- AI-generated structured research reports
 - Copy report and download as Markdown
 - API key stays on the server (never enter it in frontend code)
+
+## Important free-tier limitation
+This version uses Gemini text generation without Google Search grounding so it does not intentionally invoke a separately billed search tool. It can explain topics from the model's knowledge, but it does **not** perform live web searches or provide verified live-web citations. For recent or changing facts, verify with current primary sources.
+
+Google's free API tier has usage and rate limits, and availability can vary by model, account, and region. Google may change these limits. Review the official pricing page before relying on the service:
+https://ai.google.dev/gemini-api/docs/pricing
 
 ## Run locally
 1. Install Python 3.10 or newer.
 2. Clone this repository.
 3. Install packages: `pip install -r requirements.txt`
-4. Set your API key as an environment variable named `OPENAI_API_KEY`.
-5. Optional: set `OPENAI_MODEL` to a model available in your API account. The default is `gpt-6.3-astra`.
-6. Start the app: `python app.py`
-7. Open `http://localhost:5000`.
+4. Create a Gemini API key at https://aistudio.google.com/apikey
+5. Set an environment variable named `GEMINI_API_KEY` to that key.
+6. Optional: set `GEMINI_MODEL` to a model available to your free-tier account. The default is `gemini-3.8-flash`.
+7. Start the app: `python app.py`
+8. Open `http://localhost:5000`.
 
 Never commit your API key to GitHub or put it in JavaScript, HTML, or CSS.
 
 ## Deploy on Render
-1. Create a new **Web Service** at https://render.com and connect this GitHub repository.
-2. Choose the Python runtime. Render detects the included Procfile; if it asks for commands, use:
-   - Build command: `pip install -r requirements.txt`
-   - Start command: `gunicorn app:app --workers 2 --threads 4 --timeout 180`
-3. In the service's **Environment** settings, add `OPENAI_API_KEY` with your secret API key.
-4. Optional: add `OPENAI_MODEL` if you want a different model that your API account supports.
-5. Deploy. Your live app URL will be shown by Render.
+1. Connect this GitHub repository to your existing Render Web Service.
+2. Keep the build command: `pip install -r requirements.txt`
+3. Keep the start command: `gunicorn app:app --workers 2 --threads 4 --timeout 180`
+4. In the service's **Environment** settings, add:
+   - Key: `GEMINI_API_KEY`
+   - Value: your secret key from Google AI Studio
+5. Optional: add `GEMINI_MODEL` with a model available to your account.
+6. Remove the old `OPENAI_API_KEY` and `OPENAI_MODEL` environment variables from Render after the Gemini version is deployed.
+7. Save changes and deploy.
 
-## Important
-- GitHub stores the source code; it does not run this Python backend.
-- A separate backend host such as Render is required.
-- OpenAI API usage is billed separately from a ChatGPT subscription. Check API billing and model access before using the research feature.
-- Do not expose your API key in a public repository.
+## Health check
+Open `/health` on your deployed website. A healthy configuration returns `"status":"ok"` and `"api_configured":true`.
+
+## Hosting note
+GitHub stores the source code; Render runs the Flask backend. Render's free hosting may have sleep, usage, or availability limits separate from Gemini's API limits.
