@@ -1,22 +1,32 @@
 import os
 from flask import Flask, jsonify, render_template, request
-from openai import OpenAI
+from google import genai
+from google.genai import types
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 32 * 1024
 
 SYSTEM_INSTRUCTIONS = """You are Atlas, a careful AI research assistant.
-Research the user's question using web search when useful. Prefer primary and authoritative sources.
+Important: You do not have live web-search access in this free configuration.
+Do not claim that you searched the internet or checked current webpages.
+Never invent citations, source URLs, quotations, statistics, or publication dates.
+If the answer depends on current events or changing facts, clearly say that it needs
+verification from up-to-date sources. If the user provides source text or URLs in
+their question, analyze only what is actually provided and distinguish it from
+your general knowledge.
+
 Write a clear, structured report with:
 1. Executive summary
 2. Key findings (use headings and bullets)
-3. Important context, evidence, dates and figures
-4. Limitations or disagreements in available evidence
+3. Important context, evidence, dates and figures (only when known reliably)
+4. Limitations or disagreements in available knowledge
 5. Conclusion
-6. Sources
-Be factual. Never invent sources, quotations, statistics, or URLs. Distinguish verified facts from estimates and uncertainty.
-Use inline citations supplied by web search. If the topic is not time-sensitive, still explain the date/context of important claims.
-Do not provide professional medical, legal, or financial advice; explain when expert advice is needed."""
+6. Sources to consult (name reputable publications or institutions only when you
+   are confident they exist; do not invent URLs).
+
+Be factual. Distinguish verified established knowledge from estimates and uncertainty.
+Do not provide professional medical, legal, or financial advice; explain when
+expert advice is needed."""
 
 @app.get("/")
 def home():
@@ -24,62 +34,70 @@ def home():
 
 @app.get("/health")
 def health():
-    return jsonify({"status": "ok", "api_configured": bool(os.getenv("OPENAI_API_KEY"))})
+    return jsonify({
+        "status": "ok",
+        "api_configured": bool(os.getenv("GEMINI_API_KEY")),
+        "provider": "Google Gemini"
+    })
 
 @app.post("/api/research")
 def research():
     data = request.get_json(silent=True) or {}
     question = (data.get("question") or "").strip()
     depth = data.get("depth", "standard")
+
     if len(question) < 8:
         return jsonify({"error": "Please enter a research question with a little more detail."}), 400
     if len(question) > 4000:
         return jsonify({"error": "Your question is too long. Please keep it under 4,000 characters."}), 400
-    api_key = os.getenv("OPENAI_API_KEY")
+
+    api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
-        return jsonify({"error": "The server is not connected to an OpenAI API key yet. Add OPENAI_API_KEY in your hosting provider's Environment Variables."}), 503
+        return jsonify({
+            "error": "The server is not connected to a Gemini API key yet. Add GEMINI_API_KEY in Render Environment settings."
+        }), 503
 
     depth_instruction = {
-        "quick": "Keep the report concise and focused. Use a small number of high-quality sources.",
-        "standard": "Provide a balanced, well-supported research report with several useful sources.",
-        "deep": "Investigate the question in depth. Compare multiple credible sources, explain disagreements, and include useful detail."
-    }.get(depth, "Provide a balanced, well-supported research report.")
+        "quick": "Keep the report concise and focused.",
+        "standard": "Provide a balanced, well-explained research report.",
+        "deep": "Explore the topic thoroughly, explain important distinctions and competing interpretations, and include useful detail. Do not pretend to have performed live web research."
+    }.get(depth, "Provide a balanced, well-explained research report.")
 
     try:
-        client = OpenAI(api_key=api_key)
-        response = client.responses.create(
-            model=os.getenv("OPENAI_MODEL", "gpt-6.3-astra"),
-            instructions=SYSTEM_INSTRUCTIONS + "\n" + depth_instruction,
-            tools=[{"type": "web_search", "search_context_size": "medium"}],
-            input=question,
-            max_output_tokens=5000
+        client = genai.Client(api_key=api_key)
+        response = client.models.generate_content(
+            model=os.getenv("GEMINI_MODEL", "gemini-3.8-flash"),
+            contents=question,
+            config=types.GenerateContentConfig(
+                system_instruction=SYSTEM_INSTRUCTIONS + "\n\n" + depth_instruction,
+                temperature=0.35,
+                max_output_tokens=5000
+            )
         )
-        answer = response.output_text or "The research request completed but returned no text."
-        sources = []
-        seen = set()
-        for item in response.output:
-            if getattr(item, "type", None) != "message":
-                continue
-            for part in getattr(item, "content", []):
-                for annotation in getattr(part, "annotations", []) or []:
-                    citation = getattr(annotation, "url_citation", None)
-                    if citation:
-                        url = getattr(citation, "url", "")
-                        if url and url not in seen:
-                            seen.add(url)
-                            sources.append({
-                                "title": getattr(citation, "title", "") or url,
-                                "url": url
-                            })
-        return jsonify({"answer": answer, "sources": sources})
+
+        answer = response.text or "The research request completed but returned no text."
+        return jsonify({
+            "answer": answer,
+            "sources": [],
+            "research_mode": "AI knowledge (live web search is not enabled in the free configuration)"
+        })
+
     except Exception as exc:
-        app.logger.exception("Research request failed")
-        message = str(exc)
-        if "authentication" in message.lower() or "api key" in message.lower():
-            message = "The API key was rejected. Check the OPENAI_API_KEY environment variable."
-        else:
-            message = "The research request failed. Check the server logs and API account/model access, then try again."
-        return jsonify({"error": message}), 500
+        app.logger.exception("Gemini research request failed")
+        detail = str(exc).lower()
+
+        if any(term in detail for term in ("429", "resource_exhausted", "quota", "rate limit")):
+            return jsonify({
+                "error": "The free Gemini usage limit has been reached. Wait until the limit resets, then try again. No payment is required."
+            }), 429
+        if any(term in detail for term in ("401", "403", "api key", "unauthorized", "permission denied")):
+            return jsonify({
+                "error": "Google rejected the Gemini API key. Check that GEMINI_API_KEY in Render matches the key from Google AI Studio."
+            }), 401
+
+        return jsonify({
+            "error": "Gemini could not complete the request. Check the Render logs for details and confirm the selected model is available to your free-tier API key."
+        }), 500
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.getenv("PORT", "5000")), debug=False)
