@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10131c">
+  <meta name="description" content="Atlas is your AI research workspace for clear, sourced research reports.">
+  <title>Atlas — AI Research Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/"><span class="brand-mark">A</span><span>atlas<span class="brand-dot">.</span><small>RESEARCH WORKSPACE</small></span></a>
+      <div class="side-label">WORKSPACE</div>
+      <a class="nav-item active" href="/"><span class="nav-icon">⌕</span> New research</a>
+      <div class="side-label second-label">YOUR TOOLS</div>
+      <div class="tool-note"><span>✳</span><div><b>Web intelligence</b><small>Answers grounded in live web research.</small></div></div>
+      <div class="tool-note"><span>▤</span><div><b>Structured reports</b><small>Clear findings, context and sources.</small></div></div>
+      <div class="tool-note"><span>↗</span><div><b>Export-ready</b><small>Copy or save your research.</small></div></div>
+      <div class="sidebar-bottom"><span class="status-dot"></span> Research engine ready <small>Powered by OpenAI</small></div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar"><div class="breadcrumb">Workspace <span>/</span> <b>New research</b></div><div class="top-right"><span class="live-pill"><i></i> AI RESEARCH</span><div class="avatar">M</div></div></header>
+      <section class="welcome" id="welcome">
+        <div class="eyebrow"><span class="spark">✳</span> YOUR PERSONAL RESEARCH PARTNER</div>
+        <h1>Think deeper.<br><em>Discover more.</em></h1>
+        <p class="intro">Turn complex questions into clear, evidence-led research. Ask anything worth understanding.</p>
+        <div class="search-card">
+          <label for="question">WHAT WOULD YOU LIKE TO RESEARCH?</label>
+          <textarea id="question" maxlength="4000" placeholder="E.g. How is artificial intelligence changing education in India?"></textarea>
+          <div class="search-controls"><div class="depth-control"><span>RESEARCH DEPTH</span><select id="depth"><option value="quick">Quick overview</option><option value="standard" selected>Balanced research</option><option value="deep">Deep investigation</option></select></div><button id="researchBtn" class="research-btn"><span>Start research</span><b>↗</b></button></div>
+        </div>
+        <div class="suggestions"><span>TRY A TOPIC</span><button data-prompt="What are the major opportunities and risks of AI in education in India?">AI in education</button><button data-prompt="Explain the causes, effects, and current trends of inflation in India.">Indian economy</button><button data-prompt="What does recent scientific research say about the benefits and limitations of spaced repetition for learning?">Learning science</button></div>
+      </section>
+
+      <section class="results-section hidden" id="resultsSection">
+        <div class="result-heading"><div><div class="eyebrow">RESEARCH REPORT</div><h2 id="resultTitle">Your findings</h2><p id="resultMeta">Prepared by Atlas</p></div><div class="result-actions"><button id="copyBtn" class="utility-btn">Copy report</button><button id="downloadBtn" class="utility-btn">Download .md</button><button id="newBtn" class="new-btn">＋ New research</button></div></div>
+        <div id="loading" class="loading hidden"><div class="loader"></div><div><b>Researching your question</b><p>Searching sources, checking evidence and preparing your report…</p></div></div>
+        <div id="errorBox" class="error-box hidden"></div>
+        <article id="answer" class="report"></article>
+        <section id="sourcesSection" class="sources hidden"><h3>Sources & references</h3><div id="sourcesList"></div></section>
+      </section>
+      <footer class="footer"><span>ATLAS RESEARCH WORKSPACE</span><span>Think critically. Verify important information.</span></footer>
+    </main>
+  </div>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
