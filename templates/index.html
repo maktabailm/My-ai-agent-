@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#10131c">
-  <meta name="description" content="Atlas is your AI research workspace for clear, sourced research reports.">
+  <meta name="description" content="Atlas is your AI research workspace for structured AI-generated reports.">
   <title>Atlas — AI Research Workspace</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,10 +20,10 @@
       <div class="side-label">WORKSPACE</div>
       <a class="nav-item active" href="/"><span class="nav-icon">⌕</span> New research</a>
       <div class="side-label second-label">YOUR TOOLS</div>
-      <div class="tool-note"><span>✳</span><div><b>Web intelligence</b><small>Answers grounded in live web research.</small></div></div>
-      <div class="tool-note"><span>▤</span><div><b>Structured reports</b><small>Clear findings, context and sources.</small></div></div>
+      <div class="tool-note"><span>✳</span><div><b>Web intelligence</b><small>Answers generated from Gemini's knowledge. Not live web search.</small></div></div>
+      <div class="tool-note"><span>▤</span><div><b>Structured reports</b><small>Clear summaries, context and key ideas.</small></div></div>
       <div class="tool-note"><span>↗</span><div><b>Export-ready</b><small>Copy or save your research.</small></div></div>
-      <div class="sidebar-bottom"><span class="status-dot"></span> Research engine ready <small>Powered by OpenAI</small></div>
+      <div class="sidebar-bottom"><span class="status-dot"></span> Research engine ready <small>Powered by Google Gemini</small></div>
     </aside>
 
     <main class="main-area">
@@ -42,7 +42,7 @@
 
       <section class="results-section hidden" id="resultsSection">
         <div class="result-heading"><div><div class="eyebrow">RESEARCH REPORT</div><h2 id="resultTitle">Your findings</h2><p id="resultMeta">Prepared by Atlas</p></div><div class="result-actions"><button id="copyBtn" class="utility-btn">Copy report</button><button id="downloadBtn" class="utility-btn">Download .md</button><button id="newBtn" class="new-btn">＋ New research</button></div></div>
-        <div id="loading" class="loading hidden"><div class="loader"></div><div><b>Researching your question</b><p>Searching sources, checking evidence and preparing your report…</p></div></div>
+        <div id="loading" class="loading hidden"><div class="loader"></div><div><b>Researching your question</b><p>Preparing your AI-generated report…</p></div></div>
         <div id="errorBox" class="error-box hidden"></div>
         <article id="answer" class="report"></article>
         <section id="sourcesSection" class="sources hidden"><h3>Sources & references</h3><div id="sourcesList"></div></section>
