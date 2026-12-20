@@ -75,7 +75,7 @@ async function runResearch() {
   researchBtn.disabled = true;
   researchBtn.querySelector("span").textContent = "Researching…";
   document.getElementById("resultTitle").textContent = question.length > 62 ? question.slice(0, 59) + "…" : question;
-  document.getElementById("resultMeta").textContent = "Atlas is preparing an evidence-led report";
+  document.getElementById("resultMeta").textContent = "Atlas is preparing an AI-generated report";
   resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
   try {
     const response = await fetch("/api/research", {
